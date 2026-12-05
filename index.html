@@ -1,0 +1,917 @@
+<title>EkTutor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="1:1 online tutoring and mentorship for exam goals: Homi Bhabha, Olympiads, Boards and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky top bar; notebook-grid hero band; centred 1160px column; browse = filter rail + results; profile = detail + sticky plan card */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --sunk:#E8EEEC; --fg:#11302A; --muted:#55706A; --line:#D5E1DD;
+  --primary:#0E6B5C; --primary-ink:#FFFFFF; --primary-soft:#DCEEE9;
+  --accent:#E39A35; --accent-ink:#2A1904; --accent-soft:#FCEBD2;
+  --hero:#0D4F45; --hero-ink:#F2FAF7; --hero-muted:#B5D5CD; --hero-line:rgba(255,255,255,.07);
+  --ok:#1E8A4B; --warn:#B7771B; --bad:#BF3A2B;
+  --av1:#0E6B5C; --av2:#7A4FB8; --av3:#C0563A; --av4:#2F6FB5; --av5:#8A6A12;
+  --shadow:0 1px 2px rgba(17,48,42,.06),0 8px 24px rgba(17,48,42,.08);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1513; --surface:#12201D; --sunk:#0E1A18; --fg:#E3EEEA; --muted:#93A9A3; --line:#24362F;
+  --primary:#3DB39B; --primary-ink:#04201A; --primary-soft:#163A32;
+  --accent:#F0B45A; --accent-ink:#2A1904; --accent-soft:#3A2B15;
+  --hero:#0A2C27; --hero-ink:#EAF6F2; --hero-muted:#93BDB2; --hero-line:rgba(255,255,255,.05);
+  --ok:#4CC27F; --warn:#E3B04B; --bad:#EF6B5B;
+  --av1:#2E9C86; --av2:#9572CF; --av3:#D27358; --av4:#4F8DD0; --av5:#B08F2C;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1513; --surface:#12201D; --sunk:#0E1A18; --fg:#E3EEEA; --muted:#93A9A3; --line:#24362F;
+  --primary:#3DB39B; --primary-ink:#04201A; --primary-soft:#163A32;
+  --accent:#F0B45A; --accent-ink:#2A1904; --accent-soft:#3A2B15;
+  --hero:#0A2C27; --hero-ink:#EAF6F2; --hero-muted:#93BDB2; --hero-line:rgba(255,255,255,.05);
+  --ok:#4CC27F; --warn:#E3B04B; --bad:#EF6B5B;
+  --av1:#2E9C86; --av2:#9572CF; --av3:#D27358; --av4:#4F8DD0; --av5:#B08F2C;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.3rem,5.6vw,3.9rem);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(1.45rem,3vw,2rem);font-weight:800;letter-spacing:-.015em}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--primary)}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)} .small{font-size:.86rem} .num{font-variant-numeric:tabular-nums}
+.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.74rem;font-weight:700;color:var(--primary)}
+.stack{display:grid;gap:14px} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+section.block{padding-block:56px}
+.sec-head{display:grid;gap:8px;margin-bottom:24px;max-width:60ch}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--fg);text-decoration:none;letter-spacing:-.01em}
+.brand .mark{background:var(--accent);color:var(--accent-ink);font-size:.72rem;padding:3px 7px;border-radius:6px}
+nav.main{display:flex;gap:2px;flex-wrap:wrap}
+nav.main a{text-decoration:none;color:var(--muted);font-weight:600;padding:7px 11px;border-radius:8px;font-size:.93rem}
+nav.main a:hover{color:var(--fg)}
+nav.main a[aria-current="page"]{color:var(--fg);background:var(--sunk)}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who select{width:auto;padding:6px 8px;font-size:.85rem}
+.demo-bar{background:var(--accent-soft);font-size:.83rem}
+.demo-bar .wrap{padding-block:7px}
+
+/* controls */
+.btn{appearance:none;border:1px solid transparent;background:var(--primary);color:var(--primary-ink);font:700 .94rem var(--body);padding:10px 16px;border-radius:var(--r);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{background:var(--sunk);filter:none}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:transparent;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn.sm{padding:6px 11px;font-size:.84rem}
+.btn.lg{padding:13px 20px;font-size:1rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+:is(.btn,a,select,input,textarea,.slot,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label.f{display:grid;gap:5px;font-weight:600;font-size:.85rem}
+select,input[type=text],input[type=number],input[type=email],input[type=password],input[type=url],textarea{font:400 .95rem var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* bits */
+.chip{display:inline-block;font-size:.77rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--fg);white-space:nowrap}
+.chip.goal{background:var(--primary-soft)}
+.chip.neg{background:var(--accent-soft)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 22%,transparent)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.verified{color:var(--ok);font-size:.8rem;font-weight:700}
+.avatar{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.2rem;color:#fff;flex:none}
+.avatar.lg{width:84px;height:84px;font-size:1.8rem;border-radius:22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.lift{transition:transform .18s,box-shadow .18s}
+.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+
+/* hero */
+.hero{background-color:var(--hero);color:var(--hero-ink);background-image:linear-gradient(var(--hero-line) 1px,transparent 1px),linear-gradient(90deg,var(--hero-line) 1px,transparent 1px);background-size:28px 28px;overflow:hidden}
+.hero-in{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding-block:64px}
+.hero .eyebrow{color:var(--accent)}
+.hero h1{margin-top:12px}
+.u{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--accent) 75%,transparent) 62%,color-mix(in srgb,var(--accent) 75%,transparent) 90%,transparent 90%);padding-inline:2px}
+.lede{font-size:1.12rem;color:var(--hero-muted);max-width:50ch;margin-top:16px}
+.finder{margin-top:26px;background:var(--surface);color:var(--fg);border-radius:16px;padding:14px;display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.hero-facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;color:var(--hero-muted);font-size:.9rem}
+.hero-facts b{color:var(--hero-ink);font-family:var(--display);font-size:1.05rem;display:block}
+.art{position:relative;min-height:380px}
+.art > div{position:absolute;background:var(--surface);color:var(--fg);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px}
+.art .a1{top:0;left:6%;width:72%;transform:rotate(-2deg)}
+.art .a2{top:150px;right:0;width:62%;transform:rotate(2.2deg)}
+.art .a3{bottom:0;left:0;width:58%;transform:rotate(-1deg)}
+.tt{display:grid;gap:7px;margin-top:10px;font-size:.88rem}
+.tt div{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:var(--sunk)}
+.tt div.on{background:var(--primary-soft);font-weight:700}
+.mini-bar{height:8px;border-radius:9px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.mini-bar span{display:block;height:100%;background:var(--primary)}
+
+/* goals, steps, trust */
+.goals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.goal-tile{display:grid;gap:4px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.goal-tile b{font-family:var(--display);font-size:1.05rem}
+.goal-tile span{font-size:.84rem;color:var(--muted)}
+.goal-tile em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--primary);margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{display:grid;gap:6px;align-content:start}
+.step::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:800;font-size:1.1rem;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--fg)}
+.step b{font-family:var(--display);font-size:1.08rem}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.trust .panel{display:grid;gap:6px}
+.trust svg{width:28px;height:28px;color:var(--primary)}
+.band{background:var(--accent-soft)}
+.band .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding-block:48px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticks li{padding-left:28px;position:relative}
+.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:6px;background:var(--primary);color:var(--primary-ink);font-size:.75rem;font-weight:800;display:grid;place-items:center}
+.faq{display:grid;gap:10px;max-width:780px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq details p{margin-top:8px;color:var(--muted)}
+
+/* browse */
+.browse{display:grid;grid-template-columns:260px 1fr;gap:24px;padding-block:28px}
+.filters{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start}
+.results{display:grid;gap:14px;min-width:0}
+.tcard{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:start}
+.tcard .meta{min-width:0;display:grid;gap:7px}
+.tcard .price{text-align:right;display:grid;gap:6px;justify-items:end}
+.price b{font-family:var(--display);font-size:1.4rem}
+
+/* profile */
+.profile{display:grid;grid-template-columns:1fr 350px;gap:24px;padding-block:28px}
+.profile > *{min-width:0}
+.summary{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start}
+.scroll-x{overflow-x:auto}
+.week{display:grid;grid-template-columns:repeat(7,minmax(76px,1fr));gap:6px;min-width:560px}
+.week .day{display:grid;gap:6px;align-content:start}
+.week .dh{font-weight:700;font-size:.8rem;text-align:center;color:var(--muted)}
+.slot{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 4px;font:600 .84rem var(--body);cursor:pointer}
+.slot[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.slot:disabled{background:var(--sunk);color:var(--muted);text-decoration:line-through;cursor:not-allowed}
+.empty-day{font-size:.78rem;color:var(--muted);text-align:center;padding:8px 0}
+.editor{display:grid;grid-template-columns:52px repeat(7,minmax(44px,1fr));gap:4px;min-width:420px;font-size:.78rem}
+.editor .h{font-weight:700;text-align:center;color:var(--muted)}
+.editor .t{color:var(--muted);align-self:center}
+.editor .slot{padding:5px 0;font-size:.72rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;appearance:none;border:0;background:var(--surface);color:var(--fg);padding:9px 6px;font:600 .87rem var(--body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--primary-soft);font-weight:800}
+.kv{display:flex;justify-content:space-between;gap:10px}
+.kv.total{border-top:1px solid var(--line);padding-top:10px;font-weight:800}
+
+/* dashboards */
+.page-head{padding-block:30px 10px;display:grid;gap:6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile .v{font-family:var(--display);font-size:1.6rem;font-weight:800}
+.bar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--primary)}
+.item{display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.item:last-child{border-bottom:0;padding-bottom:0}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.terms{margin:0;padding-left:18px;display:grid;gap:5px}
+.doc{max-width:720px;padding-block:30px 10px;display:grid;gap:14px}
+.doc h3{margin-top:10px}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:.88rem}
+
+/* modal & toast */
+.overlay{position:fixed;inset:0;background:rgba(4,14,12,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal{background:var(--surface);color:var(--fg);border-radius:18px;max-width:470px;width:100%;padding:22px;display:grid;gap:14px;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:600;max-width:calc(100% - 32px)}
+.warnbox{background:color-mix(in srgb,var(--bad) 14%,transparent);border-radius:8px;padding:8px 10px;font-size:.85rem}
+.copy{display:flex;gap:8px;align-items:center;background:var(--sunk);border-radius:8px;padding:8px 10px;font-weight:700;word-break:break-all}
+.copy span{flex:1;min-width:0}
+.loading{padding-block:80px;text-align:center;color:var(--muted)}
+
+footer{background:var(--surface);border-top:1px solid var(--line);margin-top:48px}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;padding-block:32px}
+footer a{color:var(--muted);text-decoration:none;display:block;padding-block:2px}
+footer a:hover{color:var(--fg)}
+
+@media (max-width:900px){
+  .hero-in,.browse,.profile,.two,.band .wrap{grid-template-columns:1fr}
+  .art{min-height:360px;max-width:480px}
+  .goals,.steps,.trust,.tiles{grid-template-columns:1fr 1fr}
+  .filters,.summary{position:static}
+  footer .wrap{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .finder{grid-template-columns:1fr}
+  .goals,.steps,.trust,.tiles,.grid2{grid-template-columns:1fr}
+  .tcard{grid-template-columns:auto 1fr}
+  .tcard .price{grid-column:1/-1;justify-items:start;text-align:left}
+  .art{display:none}
+  .hero-in{padding-block:40px}
+  footer .wrap{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.lift,.lift:hover{transition:none;transform:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home"><span class="mark">1:1</span><span id="brand-name">EkTutor</span></a>
+    <nav class="main" aria-label="Main" id="nav"></nav>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+<div class="demo-bar" id="demo-bar" hidden><div class="wrap">Demo mode: sample tutors, simulated payments, data saved only in this browser. Use "Viewing as" to try the parent, tutor and admin sides.</div></div>
+
+<main id="app"><div class="loading">Loading…</div></main>
+
+<footer><div class="wrap">
+  <div class="stack" style="gap:6px"><b class="brand" style="font-size:1.1rem"><span class="mark">1:1</span><span class="brand-text">EkTutor</span></b><span class="small muted">1:1 tutoring and mentorship for exam goals, Std 5–12.</span><span class="small muted" id="support"></span></div>
+  <div><b class="small">Platform</b><a href="#browse">Find tutors</a><a href="#teach">Teach with us</a><a href="#home-faq" data-act="faq">FAQ</a></div>
+  <div><b class="small">Policies</b><a href="#terms">Terms of use</a><a href="#privacy">Privacy policy</a><a href="#refunds">Refunds &amp; cancellations</a></div>
+</div></footer>
+
+<div id="modal" class="overlay" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+/* ================= constants ================= */
+const CFG=window.EKTUTOR_CONFIG||{};
+const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const BRAND=CFG.brand||'EkTutor';
+const GOALS=['Homi Bhabha Balvaidnyanik','Science Olympiad','Maths Olympiad','Scholarship Exams','Std 10 Boards','Std 12 Boards','JEE Foundation','NEET Foundation'];
+const GOAL_INFO={'Homi Bhabha Balvaidnyanik':'Std 6 & 9 · written, practical, project','Science Olympiad':'Std 5–10 · school to national rounds','Maths Olympiad':'Std 5–10 · problem solving','Scholarship Exams':'Std 5 & 8 · state scholarship, NMMS','Std 10 Boards':'SSC, CBSE, ICSE','Std 12 Boards':'HSC, CBSE, ISC','JEE Foundation':'Std 8–10 · physics and maths base','NEET Foundation':'Std 8–10 · biology and chemistry base'};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TIMES=['7 am','8 am','9 am','10 am','11 am','12 pm','1 pm','2 pm','3 pm','4 pm','5 pm','6 pm','7 pm','8 pm','9 pm'];
+const LANGS=['English','Hindi','Marathi','Gujarati','Tamil','Telugu','Kannada','Malayalam','Bengali','Urdu'];
+const MONTHS=[1,3,6];
+const CONTACT=/(\d[\s-]?){10}|[\w.+-]+@[\w-]+\.[a-z]{2,}|whats\s?app|wa\.me|instagram|telegram|insta\b/i;
+
+/* ================= state ================= */
+const D={me:null,tutors:[],bookings:[],offers:[],settings:{commission:15,upi_id:'',payment_link:''},taken:{}};
+let F={grade:'',goal:'',maxPrice:8000,lang:'',sort:'rating'};
+let SEL={tutorId:null,months:3,slots:[]};
+let EDIT=null; // slot editor state {Mon:[...]}
+let API;
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eq=(a,b)=>String(a)===String(b);
+const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const avColor=n=>`var(--av${[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%5+1})`;
+const avatar=(n,cls='')=>`<div class="avatar ${cls}" style="background:${avColor(n)}" aria-hidden="true">${esc(initials(n))}</div>`;
+const tutor=id=>D.tutors.find(t=>eq(t.id,id));
+const myTutor=()=>D.me&&D.tutors.find(t=>eq(t.id,D.me.id));
+const role=()=>D.me?.role||'guest';
+const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+function slotSort(a,b){const p=s=>{const i=s.indexOf(' ');return[DAYS.indexOf(s.slice(0,i)),TIMES.indexOf(s.slice(i+1))]};const[a1,a2]=p(a),[b1,b2]=p(b);return a1-b1||a2-b2}
+const sortTimes=arr=>[...arr].sort((x,y)=>TIMES.indexOf(x)-TIMES.indexOf(y));
+const plural=(n,w,pl)=>`${n} ${n==1?w:(pl||w+'s')}`;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+function openModal(html){const m=$('#modal');m.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+'</div>';m.hidden=false;const f=m.querySelector('input,select,textarea,button');f&&f.focus()}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)})}
+async function run(fn,okMsg){try{const r=await fn();await API.load();if(okMsg)toast(okMsg);rerender();return r??true}catch(e){toast(e.message||'Something went wrong. Try again.');return false}}
+
+/* ================= sample data (demo mode) ================= */
+const SAMPLE=[
+ {id:1,name:'Ananya Kulkarni',kind:'Tutor',subjects:['Science'],goals:['Homi Bhabha Balvaidnyanik','Science Olympiad'],grades:[6,9],monthly:3500,perWeek:3,langs:['Marathi','English','Hindi'],rating:4.9,reviews:38,exp:6,city:'Pune',bio:'Teaches Std 6–9 science through experiments you can do at home. Focus on concept clarity and the practical round of Homi Bhabha.',slots:{Mon:['5 pm','6 pm'],Wed:['5 pm','6 pm'],Fri:['5 pm','6 pm'],Sat:['10 am','11 am']}},
+ {id:2,name:'Rohan Deshpande',kind:'Tutor',subjects:['Maths'],goals:['Maths Olympiad','Scholarship Exams'],grades:[5,10],monthly:4200,perWeek:3,langs:['English','Marathi'],rating:4.8,reviews:52,exp:8,city:'Nashik',bio:'Olympiad problem-solving and mental maths. Weekly timed tests with a written review for parents.',slots:{Tue:['6 pm','7 pm'],Thu:['6 pm','7 pm'],Sat:['4 pm','5 pm'],Sun:['10 am']}},
+ {id:3,name:'Fatima Shaikh',kind:'Tutor',subjects:['Biology','Chemistry'],goals:['Std 10 Boards','NEET Foundation'],grades:[8,10],monthly:3000,perWeek:2,langs:['Hindi','English','Urdu'],rating:4.7,reviews:29,exp:5,city:'Aurangabad',bio:'Board-focused biology and chemistry with diagram practice and answer-writing drills.',slots:{Mon:['7 pm'],Wed:['7 pm'],Sat:['3 pm','4 pm'],Sun:['11 am']}},
+ {id:4,name:'Vikram Iyer',kind:'Tutor',subjects:['Physics','Maths'],goals:['JEE Foundation','Std 12 Boards'],grades:[8,12],monthly:6500,perWeek:3,langs:['English','Tamil'],rating:4.9,reviews:64,exp:11,city:'Chennai',bio:'Builds JEE-level physics intuition from Std 8 onward. Every class ends with five graded problems.',slots:{Mon:['8 pm'],Tue:['8 pm'],Thu:['8 pm'],Fri:['8 pm'],Sun:['9 am','10 am']}},
+ {id:5,name:'Sneha Patil',kind:'Tutor',subjects:['Science'],goals:['Homi Bhabha Balvaidnyanik','Std 10 Boards'],grades:[6,10],monthly:2800,perWeek:2,langs:['Marathi','English'],rating:4.6,reviews:17,exp:4,city:'Kolhapur',bio:'Maharashtra State Board specialist. Chapter-wise MCQ practice in Marathi or English medium.',slots:{Tue:['5 pm'],Thu:['5 pm'],Sat:['9 am','10 am']}},
+ {id:6,name:'Arjun Mehta',kind:'Tutor',subjects:['Maths'],goals:['Std 10 Boards','Std 12 Boards'],grades:[9,12],monthly:4800,perWeek:3,langs:['Hindi','English','Gujarati'],rating:4.8,reviews:41,exp:9,city:'Ahmedabad',bio:'Board maths with full past-paper coverage and step-marking practice.',slots:{Mon:['6 pm'],Wed:['6 pm'],Fri:['6 pm'],Sat:['6 pm']}},
+ {id:7,name:'Priya Nair',kind:'Mentor',subjects:['Study planning'],goals:['Science Olympiad','Maths Olympiad','Scholarship Exams'],grades:[5,8],monthly:2500,perWeek:1,langs:['English','Malayalam'],rating:4.9,reviews:22,exp:7,city:'Kochi',bio:'Weekly mentorship: study timetable, exam strategy and a progress check-in shared with parents.',slots:{Sat:['11 am','12 pm'],Sun:['4 pm','5 pm']}},
+ {id:8,name:'Kabir Joshi',kind:'Tutor',subjects:['Chemistry'],goals:['NEET Foundation','Std 12 Boards'],grades:[9,12],monthly:5500,perWeek:3,langs:['English','Hindi'],rating:4.7,reviews:33,exp:10,city:'Jaipur',bio:'NCERT-first chemistry for NEET aspirants, with reaction maps and weekly mock tests.',slots:{Tue:['7 pm'],Wed:['7 pm'],Thu:['7 pm'],Sat:['7 pm']}}
+];
+
+/* ================= demo API ================= */
+function demoApi(){
+  const KEY='ektutor-demo-v2';
+  const seed=()=>({v:2,role:'parent',nextId:100,settings:{commission:15,upi_id:'ektutor@upi',payment_link:''},tutors:SAMPLE.map(t=>({...t,status:'approved'})),bookings:[],offers:[]});
+  let S=null; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||S.v!==2)S=seed();
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+  const ME={parent:{id:'p1',role:'student',name:'Demo Parent'},tutor:{id:1,role:'tutor',name:'Ananya Kulkarni'},admin:{id:'a1',role:'admin',name:'Demo Admin'}};
+  const T=id=>S.tutors.find(t=>eq(t.id,id));
+  const taken=tid=>new Set(S.bookings.filter(b=>eq(b.tutorId,tid)&&['awaiting_payment','active'].includes(b.status)).flatMap(b=>b.slots));
+  const fail=m=>{throw new Error(m)};
+  return {
+    demo:true,
+    get view(){return S.role},
+    setView(r){S.role=r;save()},
+    reset(){S=seed();save()},
+    async load(){
+      const me=ME[S.role]; D.me=me; D.settings={...S.settings}; D.tutors=JSON.parse(JSON.stringify(S.tutors));
+      const mine=x=>me.role==='admin'||(me.role==='student'&&x.studentId==='p1')||(me.role==='tutor'&&eq(x.tutorId,me.id));
+      D.bookings=S.bookings.filter(mine).slice().reverse(); D.offers=S.offers.filter(mine).slice().reverse();
+      D.taken={}; S.tutors.forEach(t=>D.taken[t.id]=[...taken(t.id)]); save();
+    },
+    async loadTaken(){},
+    async signIn(){}, async signUp(){}, async signOut(){},
+    async createBooking({tutorId,months,slots,goal,offerId}){
+      const t=T(tutorId); if(!t||t.status!=='approved')fail('This tutor is not available.');
+      if(slots.length!==t.perWeek)fail(`Pick exactly ${plural(t.perWeek,'slot')}.`);
+      const tk=taken(tutorId); if(slots.some(s=>tk.has(s)))fail('One of these slots was just booked. Pick another.');
+      let monthly=t.monthly;
+      if(offerId){const o=S.offers.find(x=>eq(x.id,offerId));if(!o||o.status!=='accepted')fail('This offer is no longer open.');monthly=o.price;months=o.months;o.status='booked'}
+      const b={id:S.nextId++,studentId:'p1',studentName:'Demo Parent',tutorId:t.id,goal,months,slots:[...slots],monthly,total:monthly*months,classesTotal:t.perWeek*4*months,done:0,commission:S.settings.commission,classLink:'',status:'awaiting_payment'};
+      S.bookings.push(b); save(); return b;
+    },
+    async demoPay(id){const b=S.bookings.find(x=>eq(x.id,id));b.status='active';save()},
+    async confirmPayment(id){const b=S.bookings.find(x=>eq(x.id,id));b.status='active';save()},
+    async cancelBooking(id){const b=S.bookings.find(x=>eq(x.id,id));b.status='cancelled';save()},
+    async markDone(id){const b=S.bookings.find(x=>eq(x.id,id));if(b.status!=='active')fail('Only active packages can be updated.');b.done=Math.min(b.done+1,b.classesTotal);if(b.done>=b.classesTotal)b.status='done';save()},
+    async setClassLink(id,link){S.bookings.find(x=>eq(x.id,id)).classLink=link;save()},
+    async createOffer({tutorId,price,months,slots,goal,note}){
+      const t=T(tutorId); const o={id:S.nextId++,studentId:'p1',studentName:'Demo Parent',tutorId:t.id,price,months,slots:[...slots],goal,note,status:'pending',counter:null};
+      if(!eq(t.id,1)){ // other sample tutors answer instantly so the flow can be tried
+        const r=price/t.monthly; if(r>=.9)o.status='accepted'; else if(r>=.7){o.status='countered';o.counter=Math.round((price+t.monthly)/2/50)*50} else o.status='rejected';
+      }
+      S.offers.push(o); save(); return o;
+    },
+    async respondOffer(id,status,counter){const o=S.offers.find(x=>eq(x.id,id));if(o.status!=='pending')fail('This offer was already answered.');o.status=status;o.counter=status==='countered'?counter:null;save()},
+    async acceptCounter(id){const o=S.offers.find(x=>eq(x.id,id));if(o.status!=='countered')fail('This counter-offer is no longer open.');o.price=o.counter;o.counter=null;o.status='accepted';save()},
+    async applyTutor(d){S.tutors.push({...d,id:S.nextId++,rating:0,reviews:0,status:'pending'});save()},
+    async updateTutor(d){Object.assign(T(ME.tutor.id),d);save()},
+    async setTutorStatus(id,st){T(id).status=st;save()},
+    async saveSettings(s){Object.assign(S.settings,s);save()}
+  };
+}
+
+/* ================= live API (Supabase) ================= */
+function liveApi(){
+  const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  const ok=({data,error})=>{if(error)throw new Error(error.message);return data};
+  const tFrom=r=>({id:r.id,name:r.name,kind:r.kind,subjects:r.subjects||[],goals:r.goals||[],grades:[r.grade_from,r.grade_to],monthly:r.monthly,perWeek:r.per_week,langs:r.langs||[],rating:+r.rating||0,reviews:r.reviews||0,exp:r.exp||0,city:r.city||'',bio:r.bio||'',slots:r.slots||{},status:r.status});
+  const tTo=d=>({name:d.name,kind:d.kind,subjects:d.subjects,goals:d.goals,grade_from:d.grades[0],grade_to:d.grades[1],monthly:d.monthly,per_week:d.perWeek,langs:d.langs,exp:d.exp,city:d.city,bio:d.bio,slots:d.slots});
+  const bFrom=r=>({id:r.id,studentId:r.student_id,studentName:r.student_name,tutorId:r.tutor_id,goal:r.goal,months:r.months,slots:r.slots||[],monthly:r.monthly,total:r.total,classesTotal:r.classes_total,done:r.done,commission:r.commission,classLink:r.class_link||'',status:r.status});
+  const oFrom=r=>({id:r.id,studentId:r.student_id,studentName:r.student_name,tutorId:r.tutor_id,price:r.price,months:r.months,slots:r.slots||[],goal:r.goal,note:r.note||'',status:r.status,counter:r.counter});
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(refresh,0)});
+  return {
+    demo:false,
+    async load(){
+      const {data:{session}}=await sb.auth.getSession();
+      D.me=null;
+      if(session){const p=ok(await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle());D.me={id:session.user.id,role:p?.role||'student',name:p?.full_name||'',email:session.user.email}}
+      const [t,s]=await Promise.all([sb.from('tutors').select('*').order('rating',{ascending:false}),sb.from('settings').select('*').eq('id',1).maybeSingle()]);
+      D.tutors=ok(t).map(tFrom); D.settings=ok(s)||D.settings;
+      if(D.me){const [b,o]=await Promise.all([sb.from('bookings').select('*').order('created_at',{ascending:false}),sb.from('offers').select('*').order('created_at',{ascending:false})]);D.bookings=ok(b).map(bFrom);D.offers=ok(o).map(oFrom)}
+      else{D.bookings=[];D.offers=[]}
+    },
+    async loadTaken(tid){D.taken[tid]=ok(await sb.rpc('taken_slots',{tid}))||[]},
+    async signIn(email,password){ok(await sb.auth.signInWithPassword({email,password}))},
+    async signUp(email,password,full_name,r){const d=ok(await sb.auth.signUp({email,password,options:{data:{full_name,role:r}}}));return !!d.session},
+    async signOut(){await sb.auth.signOut()},
+    async createBooking({tutorId,months,slots,goal,offerId}){const r=ok(await sb.from('bookings').insert({tutor_id:tutorId,months,slots,goal,offer_id:offerId||null}).select().single());delete D.taken[tutorId];return bFrom(r)},
+    async confirmPayment(id){ok(await sb.from('bookings').update({status:'active'}).eq('id',id))},
+    async cancelBooking(id){ok(await sb.from('bookings').update({status:'cancelled'}).eq('id',id))},
+    async markDone(id){const b=D.bookings.find(x=>eq(x.id,id));ok(await sb.from('bookings').update({done:b.done+1}).eq('id',id))},
+    async setClassLink(id,link){ok(await sb.from('bookings').update({class_link:link}).eq('id',id))},
+    async createOffer({tutorId,price,months,slots,goal,note}){ok(await sb.from('offers').insert({tutor_id:tutorId,price,months,slots,goal,note}))},
+    async respondOffer(id,status,counter){ok(await sb.from('offers').update({status,counter:status==='countered'?counter:null}).eq('id',id))},
+    async acceptCounter(id){ok(await sb.from('offers').update({status:'accepted'}).eq('id',id))},
+    async applyTutor(d){ok(await sb.from('tutors').insert({id:D.me.id,...tTo(d)}))},
+    async updateTutor(d){const t=myTutor();ok(await sb.from('tutors').update(tTo({...t,...d})).eq('id',D.me.id))},
+    async setTutorStatus(id,status){ok(await sb.from('tutors').update({status}).eq('id',id))},
+    async saveSettings(s){ok(await sb.from('settings').update(s).eq('id',1))}
+  };
+}
+
+/* ================= shared pieces ================= */
+const ICON={
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>'
+};
+const statusChip=s=>({awaiting_payment:'<span class="chip warn">Awaiting payment</span>',active:'<span class="chip ok">Active</span>',done:'<span class="chip">Completed</span>',cancelled:'<span class="chip bad">Cancelled</span>',pending:'<span class="chip warn">Waiting for tutor</span>',accepted:'<span class="chip ok">Accepted</span>',countered:'<span class="chip warn">Counter-offer</span>',rejected:'<span class="chip bad">Declined</span>',booked:'<span class="chip">Booked</span>',approved:'<span class="chip ok">Live</span>',paused:'<span class="chip">Paused</span>'}[s]||'');
+const ratingTxt=t=>t.reviews?`<b>★ ${t.rating.toFixed(1)}</b> <span class="muted">(${t.reviews} reviews)</span>`:'<span class="chip">New tutor</span>';
+function slotEditor(){
+  return `<div class="scroll-x"><div class="editor" role="group" aria-label="Weekly availability"><div></div>${DAYS.map(d=>`<div class="h">${d}</div>`).join('')}
+  ${TIMES.map(tm=>`<div class="t">${tm}</div>${DAYS.map(d=>`<button type="button" class="slot" data-act="edslot" data-day="${d}" data-time="${tm}" aria-pressed="${!!(EDIT[d]||[]).includes(tm)}" aria-label="${d} ${tm}">${(EDIT[d]||[]).includes(tm)?'✓':''}</button>`).join('')}`).join('')}</div></div>`;
+}
+const slotCount=s=>Object.values(s||{}).reduce((a,x)=>a+x.length,0);
+function needLogin(msg){return `<div class="wrap"><div class="page-head"><h2>${msg}</h2><p class="muted">Log in or create a free account to continue.</p><div class="row" style="margin-top:8px"><button class="btn" data-act="login">Log in</button><button class="btn ghost" data-act="signup">Create account</button></div></div></div>`}
+
+/* ================= views ================= */
+function vHome(){
+  const live=D.tutors.filter(t=>t.status==='approved').length;
+  return `
+  <section class="hero"><div class="wrap hero-in">
+    <div>
+      <span class="eyebrow">1:1 tutoring and mentorship · Std 5–12</span>
+      <h1>One student.<br>One tutor.<br><span class="u">One exam goal.</span></h1>
+      <p class="lede">Big batches can't slow down for your child. Choose the exam you're preparing for, compare verified tutors with clear monthly and full-goal prices, and book fixed weekly classes.</p>
+      <form class="finder" id="finder">
+        <label class="f" for="fg">Grade<select id="fg" required><option value="">Choose</option>${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}">Std ${g}</option>`).join('')}</select></label>
+        <label class="f" for="fgoal">Goal<select id="fgoal" required><option value="">Choose exam or goal</option>${GOALS.map(g=>`<option>${g}</option>`).join('')}</select></label>
+        <button class="btn lg" type="submit">Find tutors</button>
+      </form>
+      <div class="hero-facts"><span><b>${live}</b>verified tutors</span><span><b>${GOALS.length}</b>exam goals</span><span><b>Per class</b>payment release</span></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="a1"><div class="row" style="flex-wrap:nowrap">${avatar('Ananya Kulkarni')}<div style="min-width:0"><b>Ananya K.</b><div class="small muted">Science · Std 6–9</div><div class="small"><b>★ 4.9</b> · ₹3,500/month</div></div></div><div class="chips" style="margin-top:10px"><span class="chip goal">Homi Bhabha</span><span class="chip neg">Negotiable</span></div></div>
+      <div class="a2"><b class="small">This week</b><div class="tt"><div class="on"><span>Mon 5 pm</span><span>Light: reflection</span></div><div><span>Wed 5 pm</span><span>Practical prep</span></div><div><span>Fri 5 pm</span><span>Mock MCQ test</span></div></div></div>
+      <div class="a3"><b class="small">Progress report · shared with parent</b><div class="small" style="margin-top:8px">Concepts<div class="mini-bar"><span style="width:82%"></span></div></div><div class="small" style="margin-top:6px">MCQ accuracy<div class="mini-bar"><span style="width:68%"></span></div></div></div>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Start with the goal</span><h2>What is your child preparing for?</h2></div>
+    <div class="goals">${GOALS.map(g=>{const n=D.tutors.filter(t=>t.status==='approved'&&t.goals.includes(g)).length;return `<a class="goal-tile lift" href="#browse" data-act="goal" data-goal="${esc(g)}"><b>${esc(g)}</b><span>${esc(GOAL_INFO[g])}</span><em>${n?plural(n,'tutor'):'Tutors joining soon'} →</em></a>`}).join('')}</div>
+  </div></section>
+
+  <section class="block" style="background:var(--surface);border-block:1px solid var(--line)"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">How it works</span><h2>From search to first class in a day</h2></div>
+    <div class="steps">
+      <div class="step"><b>Pick grade and goal</b><span class="muted">Homi Bhabha, Olympiads, Boards, foundation courses and more.</span></div>
+      <div class="step"><b>Compare tutors</b><span class="muted">See monthly and full-goal prices, languages, ratings and free timings.</span></div>
+      <div class="step"><b>Book or make an offer</b><span class="muted">Choose weekly slots. Prices can be negotiated inside the app.</span></div>
+      <div class="step"><b>Learn, track, pay safely</b><span class="muted">We hold your payment and release it to the tutor class by class.</span></div>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">For parents</span><h2>Safety and progress you can see</h2></div>
+    <div class="trust">
+      <div class="panel">${ICON.shield}<b>Verified tutors</b><span class="small muted">ID and qualifications checked before a tutor is listed.</span></div>
+      <div class="panel">${ICON.chat}<b>Everything stays in-app</b><span class="small muted">No phone numbers or social handles are shared with tutors.</span></div>
+      <div class="panel">${ICON.wallet}<b>Pay per class</b><span class="small muted">Missed class by the tutor? It's made up or refunded.</span></div>
+      <div class="panel">${ICON.chart}<b>Progress reports</b><span class="small muted">A short report from the tutor every two weeks.</span></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="stack"><span class="eyebrow">For tutors and mentors</span><h2>Teach on your terms</h2>
+      <ul class="ticks"><li>Set your own monthly price and weekly timings.</li><li>Students arrive already matched to the exam you teach.</li><li>Get paid after every class, with no chasing parents for fees.</li></ul></div>
+    <div class="panel stack"><b>Commission: ${D.settings.commission}% of each payment</b><span class="small muted">No joining fee. Commission drops for long-tenure, highly rated tutors.</span><a class="btn accent lg" href="#teach">Apply to teach</a></div>
+  </div></section>
+
+  <section class="block" id="home-faq"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">FAQ</span><h2>Common questions</h2></div>
+    <div class="faq">
+      <details><summary>How are classes held?</summary><p>Live 1:1 video classes at fixed weekly times. The "Join class" button appears in My classes.</p></details>
+      <details><summary>Can I negotiate the fee?</summary><p>Yes. Use "Make an offer" on a tutor's profile. The tutor can accept, decline or send a counter-offer.</p></details>
+      <details><summary>What if a class is missed?</summary><p>Reschedule with 24 hours' notice. If the tutor misses a class you get a make-up class or a refund for it. A class the student misses without notice counts as taken.</p></details>
+      <details><summary>When does the tutor get paid?</summary><p>Your payment is held by ${esc(BRAND)} and released to the tutor after each completed class.</p></details>
+      <details><summary>Who should create the account?</summary><p>A parent or guardian should create the account and book classes for students under 18.</p></details>
+    </div>
+  </div></section>`;
+}
+
+function filtered(){
+  let l=D.tutors.filter(t=>t.status==='approved'&&(!F.grade||(+F.grade>=t.grades[0]&&+F.grade<=t.grades[1]))&&(!F.goal||t.goals.includes(F.goal))&&t.monthly<=+F.maxPrice&&(!F.lang||t.langs.includes(F.lang)));
+  return l.sort({rating:(a,b)=>b.rating-a.rating,low:(a,b)=>a.monthly-b.monthly,high:(a,b)=>b.monthly-a.monthly,exp:(a,b)=>b.exp-a.exp}[F.sort]);
+}
+function tutorCard(t){
+  return `<article class="panel tcard lift">
+    ${avatar(t.name)}
+    <div class="meta">
+      <div class="row" style="gap:8px"><h3>${esc(t.name)}</h3><span class="chip">${esc(t.kind)}</span><span class="verified">✓ Verified</span></div>
+      <div class="small muted">${esc(t.subjects.join(', '))} · Std ${t.grades[0]}–${t.grades[1]} · ${t.exp} yrs · ${esc(t.city)}</div>
+      <div class="chips">${t.goals.map(g=>`<span class="chip goal">${esc(g)}</span>`).join('')}</div>
+      <div class="small">${ratingTxt(t)} <span class="muted">· ${esc(t.langs.join(', '))}</span></div>
+    </div>
+    <div class="price">
+      <div><b class="num">${inr(t.monthly)}</b><span class="muted small">/month</span></div>
+      <div class="small muted">${plural(t.perWeek,'class','classes')}/week · 3-month goal ${inr(t.monthly*3)}</div>
+      <span class="chip neg">Price negotiable</span>
+      <a class="btn sm" href="#tutor-${esc(t.id)}">View &amp; book</a>
+    </div>
+  </article>`;
+}
+function vBrowse(){
+  const l=filtered();
+  return `<div class="wrap browse">
+    <aside class="panel filters stack" aria-label="Filters">
+      <h3>Filters</h3>
+      <label class="f" for="flt-grade">Grade<select id="flt-grade" data-filter="grade"><option value="">Any grade</option>${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${F.grade==g?'selected':''}>Std ${g}</option>`).join('')}</select></label>
+      <label class="f" for="flt-goal">Goal<select id="flt-goal" data-filter="goal"><option value="">Any goal</option>${GOALS.map(g=>`<option ${F.goal===g?'selected':''}>${g}</option>`).join('')}</select></label>
+      <label class="f" for="flt-price">Max price per month: <span class="num">${inr(F.maxPrice)}</span><input id="flt-price" type="range" min="1500" max="8000" step="250" value="${F.maxPrice}" data-filter="maxPrice"></label>
+      <label class="f" for="flt-lang">Language<select id="flt-lang" data-filter="lang"><option value="">Any language</option>${LANGS.map(x=>`<option ${F.lang===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label class="f" for="flt-sort">Sort by<select id="flt-sort" data-filter="sort">${[['rating','Highest rated'],['low','Price: low to high'],['high','Price: high to low'],['exp','Most experienced']].map(([v,x])=>`<option value="${v}" ${F.sort===v?'selected':''}>${x}</option>`).join('')}</select></label>
+      <button class="btn ghost sm" data-act="clear">Clear filters</button>
+    </aside>
+    <div class="results">
+      <div><h2>${F.goal?esc(F.goal):'All goals'}${F.grade?' · Std '+F.grade:''}</h2><p class="muted">${l.length} ${l.length===1?'tutor matches':'tutors match'}</p></div>
+      ${l.length?l.map(tutorCard).join(''):`<div class="panel stack"><h3>No tutors match yet</h3><p class="muted">Try a higher price limit, another language, or clear the grade filter. New tutors join every week.</p></div>`}
+    </div>
+  </div>`;
+}
+
+function vTutor(id){
+  const t=tutor(id); if(!t||t.status!=='approved')return `<div class="wrap page-head"><h2>Tutor not found</h2><p class="muted">This profile is not listed right now.</p><a href="#browse">Back to all tutors</a></div>`;
+  if(!eq(SEL.tutorId,t.id))SEL={tutorId:t.id,months:3,slots:[]};
+  if(D.taken[t.id]===undefined){API.loadTaken(t.id).then(()=>rerender()).catch(()=>{D.taken[t.id]=[]});}
+  const taken=new Set(D.taken[t.id]||[]),total=t.monthly*SEL.months,ready=SEL.slots.length===t.perWeek,left=t.perWeek-SEL.slots.length;
+  const week=DAYS.map(d=>`<div class="day"><div class="dh">${d}</div>${sortTimes(t.slots[d]||[]).map(tm=>{const k=d+' '+tm;return `<button class="slot" data-act="slot" data-slot="${k}" aria-pressed="${SEL.slots.includes(k)}" ${taken.has(k)?`disabled aria-label="${k} already booked"`:''}>${tm}</button>`}).join('')||'<div class="empty-day">—</div>'}</div>`).join('');
+  return `<div class="wrap profile">
+    <div class="stack">
+      <a href="#browse" class="small">← All tutors</a>
+      <div class="panel row" style="align-items:flex-start;gap:18px">
+        ${avatar(t.name,'lg')}
+        <div class="stack" style="gap:7px;flex:1;min-width:0">
+          <div class="row" style="gap:8px"><h2>${esc(t.name)}</h2><span class="chip">${esc(t.kind)}</span></div>
+          <span class="verified">✓ ID and qualifications verified</span>
+          <div class="muted">${esc(t.subjects.join(', '))} · Std ${t.grades[0]}–${t.grades[1]} · ${t.exp} years · ${esc(t.city)} · ${esc(t.langs.join(', '))}</div>
+          <div class="small">${ratingTxt(t)}</div>
+          <p style="max-width:65ch">${esc(t.bio)}</p>
+          <div class="chips">${t.goals.map(g=>`<span class="chip goal">${esc(g)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="panel stack">
+        <div><h3>Choose ${plural(t.perWeek,'weekly slot')}</h3><p class="small muted">Classes repeat every week at these times. Crossed-out times are taken.</p></div>
+        <div class="scroll-x"><div class="week">${week}</div></div>
+      </div>
+      <div class="panel stack"><h3>Class rules</h3>
+        <ul class="terms muted"><li>Reschedule with at least 24 hours' notice.</li><li>If the tutor misses a class, you get a make-up class or a refund for it.</li><li>If the student misses a class without notice, it counts as taken.</li><li>All chat and payments stay inside ${esc(BRAND)}.</li></ul>
+      </div>
+    </div>
+    <aside class="panel summary stack" aria-label="Your plan">
+      <h3>Your plan</h3>
+      <div class="seg" role="group" aria-label="Duration">${MONTHS.map(m=>`<button data-act="months" data-m="${m}" aria-pressed="${SEL.months===m}">${m} month${m>1?'s':''}</button>`).join('')}</div>
+      <div class="stack num" style="gap:6px">
+        <div class="kv"><span class="muted">Monthly fee</span><span>${inr(t.monthly)}</span></div>
+        <div class="kv"><span class="muted">Classes</span><span>${t.perWeek*4*SEL.months} (${t.perWeek}/week)</span></div>
+        <div class="kv"><span class="muted">Slots picked</span><span>${SEL.slots.length} of ${t.perWeek}</span></div>
+        <div class="kv total"><span>Goal package total</span><span>${inr(total)}</span></div>
+      </div>
+      ${SEL.slots.length?`<div class="chips">${[...SEL.slots].sort(slotSort).map(s=>`<span class="chip">${s}</span>`).join('')}</div>`:''}
+      <button class="btn lg" data-act="book" ${ready?'':'disabled'}>Book &amp; pay ${inr(total)}</button>
+      <button class="btn ghost" data-act="offer" ${ready?'':'disabled'}>Make an offer</button>
+      ${ready?'':`<p class="small muted">Pick ${left} more slot${left>1?'s':''} to continue.</p>`}
+      <p class="small muted">Your payment is held by ${esc(BRAND)} and released to the tutor after each class.</p>
+    </aside>
+  </div>`;
+}
+
+function bookingItem(b,side){
+  const t=tutor(b.tutorId),per=b.total/b.classesTotal,rel=per*b.done,who=side==='tutor'?esc(b.studentName||'Student'):esc(t?.name||'Tutor');
+  const join=b.classLink?`<a class="btn sm" href="${esc(b.classLink)}" target="_blank" rel="noopener">Join class</a>`:`<button class="btn sm" disabled title="The tutor hasn't added a class link yet">Join class</button>`;
+  return `<div class="item">
+    <div class="row between"><div><b>${who}</b> <span class="muted">· ${b.months}-month ${esc(b.goal)}</span></div>${statusChip(b.status)}</div>
+    <div class="small muted">Every ${[...b.slots].sort(slotSort).join(', ')}</div>
+    ${b.status==='active'||b.status==='done'?`<div class="bar" role="img" aria-label="${b.done} of ${b.classesTotal} classes done"><span style="width:${b.done/b.classesTotal*100}%"></span></div>
+    <div class="row between small num muted"><span>${b.done} of ${b.classesTotal} classes done</span><span>${side==='tutor'?`Earned ${inr(rel*(1-b.commission/100))} of ${inr(b.total*(1-b.commission/100))}`:`Paid ${inr(b.total)} · Released ${inr(rel)} · Held ${inr(b.total-rel)}`}</span></div>`:''}
+    <div class="row">
+      ${side==='student'&&b.status==='awaiting_payment'?`<button class="btn sm accent" data-act="paynow" data-id="${b.id}">Pay ${inr(b.total)}</button>`:''}
+      ${side==='student'&&b.status==='active'?join:''}
+      ${side==='tutor'&&b.status==='active'?`<button class="btn sm" data-act="done" data-id="${b.id}">Mark one class done</button><button class="btn ghost sm" data-act="link" data-id="${b.id}">${b.classLink?'Change':'Add'} class link</button>`:''}
+      ${side==='student'&&b.status==='active'?`<button class="btn ghost sm" data-act="report">Report a problem</button>`:''}
+    </div>
+  </div>`;
+}
+
+function vClasses(){
+  if(!D.me)return needLogin('Your classes');
+  if(role()!=='student')return `<div class="wrap page-head"><h2>My classes is for parent accounts</h2><p class="muted">${role()==='tutor'?'Your students are in <a href="#desk">Tutor desk</a>.':'Use the <a href="#admin">Admin</a> page.'}</p></div>`;
+  const active=D.bookings.filter(b=>b.status==='active');
+  const week=active.flatMap(b=>b.slots.map(s=>({s,b}))).sort((x,y)=>slotSort(x.s,y.s));
+  return `<div class="wrap">
+    <div class="page-head"><h2>My classes</h2><p class="muted">Weekly timetable, packages and offers.</p></div>
+    <div class="stack">
+      <div class="panel stack"><h3>Weekly timetable</h3>
+        ${week.length?`<div class="table-wrap"><table><thead><tr><th>When</th><th>Tutor</th><th>Goal</th><th></th></tr></thead><tbody>${week.map(({s,b})=>`<tr><td><b>Every ${s}</b></td><td>${esc(tutor(b.tutorId)?.name||'')}</td><td>${esc(b.goal)}</td><td>${b.classLink?`<a class="btn sm" href="${esc(b.classLink)}" target="_blank" rel="noopener">Join</a>`:'<span class="small muted">Link coming</span>'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">No classes yet. <a href="#browse">Find a tutor</a> and pick weekly slots to see your timetable here.</p>`}
+      </div>
+      <div class="panel stack"><h3>Packages</h3>${D.bookings.length?D.bookings.map(b=>bookingItem(b,'student')).join(''):'<p class="muted">You have no packages yet.</p>'}</div>
+      <div class="panel stack"><h3>Offers</h3>
+        ${D.offers.length?D.offers.map(o=>{const t=tutor(o.tutorId);return `<div class="item"><div class="row between"><b>${esc(t?.name||'Tutor')}</b>${statusChip(o.status)}</div>
+          <div class="small muted num">You offered ${inr(o.price)}/month for ${o.months} month${o.months>1?'s':''}${t?` (listed ${inr(t.monthly)})`:''}.${o.status==='countered'?` Tutor countered at <b>${inr(o.counter)}</b>/month.`:''}${o.status==='rejected'?' The tutor declined. Try another offer or tutor.':''}</div>
+          <div class="row">${o.status==='accepted'?`<button class="btn sm" data-act="bookoffer" data-id="${o.id}">Book at ${inr(o.price)}/month</button>`:''}${o.status==='countered'?`<button class="btn sm" data-act="takecounter" data-id="${o.id}">Accept ${inr(o.counter)}/month</button>`:''}</div></div>`}).join(''):'<p class="muted">Offers you make on a tutor\'s profile appear here with the tutor\'s reply.</p>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+function tutorForm(t,mode){
+  const v=(k,d='')=>esc(t?.[k]??d);
+  return `<form class="panel stack" id="${mode==='apply'?'apply':'tprofile'}">
+    <h3>${mode==='apply'?'Your application':'Edit your profile'}</h3>
+    <div class="grid2"><label class="f" for="a-name">Full name<input id="a-name" type="text" required value="${v('name',D.me?.name||'')}"></label>
+    <label class="f" for="a-kind">I am a<select id="a-kind">${['Tutor','Mentor'].map(k=>`<option ${t?.kind===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+    <div class="grid2"><label class="f" for="a-city">City<input id="a-city" type="text" required value="${v('city')}"></label>
+    <label class="f" for="a-exp">Years of teaching<input id="a-exp" type="number" min="0" max="50" required value="${v('exp',1)}"></label></div>
+    <label class="f" for="a-subj">Subjects (comma separated)<input id="a-subj" type="text" placeholder="Maths, Physics" required value="${esc((t?.subjects||[]).join(', '))}"></label>
+    <fieldset class="stack" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;gap:8px"><legend class="small" style="font-weight:700">Goals you teach for</legend>
+      <div class="grid2">${GOALS.map((g,i)=>`<label class="row small" for="ag-${i}" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" id="ag-${i}" name="goal" value="${g}" ${(t?.goals||[]).includes(g)?'checked':''}>${g}</label>`).join('')}</div></fieldset>
+    <div class="grid2"><label class="f" for="a-g1">From grade<input id="a-g1" type="number" min="1" max="12" required value="${t?.grades?.[0]??8}"></label>
+    <label class="f" for="a-g2">To grade<input id="a-g2" type="number" min="1" max="12" required value="${t?.grades?.[1]??10}"></label></div>
+    <div class="grid2"><label class="f" for="a-price">Your price per month (₹)<input id="a-price" type="number" min="500" step="100" required value="${v('monthly',3500)}"></label>
+    <label class="f" for="a-week">Classes per week<input id="a-week" type="number" min="1" max="7" required value="${v('perWeek',3)}"></label></div>
+    <label class="f" for="a-lang">Languages (comma separated)<input id="a-lang" type="text" required value="${esc((t?.langs||['English','Hindi']).join(', '))}"></label>
+    <label class="f" for="a-bio">About your teaching<textarea id="a-bio" required>${v('bio')}</textarea></label>
+    <div class="stack" style="gap:6px"><b class="small">Weekly free times (${slotCount(EDIT)} picked)</b><span class="small muted">Tap the hours you can teach every week. Students book from these.</span>${slotEditor()}</div>
+    ${mode==='apply'?`<label class="f" for="a-doc">ID and qualification documents<input id="a-doc" type="file" multiple accept="image/*,.pdf"><span class="small muted" style="font-weight:400">For the pilot, also email them to ${esc(CFG.supportEmail||'support')}. An admin checks them before you go live.</span></label>
+    <label class="row small" for="a-agree" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input id="a-agree" type="checkbox" required style="margin-top:4px"><span>I accept the tutor agreement.</span></label>`:''}
+    <button class="btn" type="submit">${mode==='apply'?'Submit for verification':'Save profile'}</button>
+  </form>`;
+}
+function readTutorForm(){
+  const val=id=>$('#'+id).value.trim();
+  let g1=+val('a-g1'),g2=+val('a-g2'); if(g1>g2)[g1,g2]=[g2,g1];
+  const goals=[...document.querySelectorAll('input[name=goal]:checked')].map(x=>x.value);
+  if(!goals.length)throw new Error('Pick at least one goal you teach for.');
+  if(CONTACT.test(val('a-bio')))throw new Error('Remove phone numbers, emails or social handles from your bio.');
+  const perWeek=Math.max(1,Math.min(7,+val('a-week')));
+  if(slotCount(EDIT)<perWeek)throw new Error(`Pick at least ${perWeek} weekly free times.`);
+  const slots={};DAYS.forEach(d=>{if(EDIT[d]?.length)slots[d]=sortTimes(EDIT[d])});
+  return {name:val('a-name'),kind:val('a-kind'),city:val('a-city'),exp:+val('a-exp'),subjects:list(val('a-subj')),goals,grades:[g1,g2],monthly:+val('a-price'),perWeek,langs:list(val('a-lang')),bio:val('a-bio'),slots};
+}
+const AGREEMENT=()=>`<div class="panel stack"><h3>Tutor agreement (summary)</h3><ul class="terms small">
+  <li>Finish every goal package you accept, or give 30 days' notice and help hand over to another tutor.</li>
+  <li>Keep all chat, scheduling and payments inside ${esc(BRAND)} while you're listed.</li>
+  <li>Platform commission: <b>${D.settings.commission}%</b> of each payment. It drops for long-tenure, highly rated tutors.</li>
+  <li>Your share is released after each completed class and settled weekly.</li>
+  <li>Classes may be recorded for student safety and to settle disputes.</li>
+  <li>You must pass ID and qualification checks before going live.</li></ul></div>`;
+
+function vTeach(){
+  const mt=myTutor();
+  if(D.me&&role()==='tutor'&&mt&&!API.demo)return `<div class="wrap page-head"><h2>You've already applied</h2><p class="muted">Your status: ${statusChip(mt.status)}. Manage everything from <a href="#desk">Tutor desk</a>.</p></div>`;
+  if(!API.demo&&!D.me)return `<div class="wrap"><div class="page-head"><h2>Teach with ${esc(BRAND)}</h2><p class="muted">Set your own price and timings. We bring students, handle payments and pay you after every class.</p></div><div class="two">${AGREEMENT()}<div class="panel stack"><h3>Step 1: create a tutor account</h3><p class="muted">Then fill in your profile and upload documents for verification.</p><button class="btn" data-act="signup" data-role="tutor">Create tutor account</button><button class="btn ghost" data-act="login">I already have one</button></div></div></div>`;
+  if(!API.demo&&role()!=='tutor')return `<div class="wrap page-head"><h2>This is a parent account</h2><p class="muted">To teach, log out and create a separate tutor account.</p></div>`;
+  if(EDIT===null)EDIT={};
+  return `<div class="wrap">
+    <div class="page-head"><h2>Teach with ${esc(BRAND)}</h2><p class="muted">Set your own price and timings. We bring students, handle payments and pay you after every class.</p>${API.demo?'<p class="note">Demo: this form creates a new pending tutor. Switch "Viewing as" to Admin to approve it.</p>':''}</div>
+    <div class="two">${tutorForm(null,'apply')}<div class="stack">${AGREEMENT()}</div></div>
+  </div>`;
+}
+
+function vDesk(){
+  if(!D.me)return needLogin('Tutor desk');
+  if(role()!=='tutor')return `<div class="wrap page-head"><h2>Tutor desk is for tutor accounts</h2></div>`;
+  const t=myTutor();
+  if(!t)return `<div class="wrap page-head"><h2>Finish your tutor profile</h2><p class="muted">You haven't applied yet.</p><a class="btn" href="#teach" style="justify-self:start">Fill in my profile</a></div>`;
+  if(EDIT===null)EDIT=JSON.parse(JSON.stringify(t.slots||{}));
+  const pend=D.offers.filter(o=>o.status==='pending'), act=D.bookings.filter(b=>b.status==='active');
+  let earned=0,upcoming=0; D.bookings.forEach(b=>{if(b.status!=='active'&&b.status!=='done')return;const share=b.total*(1-b.commission/100);const e=share*b.done/b.classesTotal;earned+=e;upcoming+=share-e});
+  return `<div class="wrap">
+    <div class="page-head"><div class="row" style="gap:10px"><h2>Tutor desk</h2>${statusChip(t.status)}</div><p class="muted">${t.status==='pending'?'Your profile is waiting for verification. You can still edit it below.':t.status==='approved'?'Your profile is live. Answer offers quickly: students book tutors who reply first.':'Your profile is not visible to students right now. Contact support.'}${API.demo?' (Demo: you are Ananya Kulkarni. Offers sent to her wait here for your reply; the other sample tutors reply automatically.)':''}</p></div>
+    <div class="stack">
+      <div class="tiles">
+        <div class="panel tile"><div class="small muted">Earned so far</div><div class="v num">${inr(earned)}</div></div>
+        <div class="panel tile"><div class="small muted">Still to earn</div><div class="v num">${inr(upcoming)}</div></div>
+        <div class="panel tile"><div class="small muted">Active students</div><div class="v num">${act.length}</div></div>
+        <div class="panel tile"><div class="small muted">Offers to answer</div><div class="v num">${pend.length}</div></div>
+      </div>
+      <div class="panel stack"><h3>Offers</h3>
+        ${D.offers.length?D.offers.map(o=>{const ot=tutor(o.tutorId);return `<div class="item">
+          <div class="row between"><div><b>${esc(o.studentName||'Parent')}</b> <span class="muted">· ${esc(o.goal)}${API.demo&&ot?' · to '+esc(ot.name):''}</span></div>${statusChip(o.status)}</div>
+          <div class="small muted num">Offered ${inr(o.price)}/month for ${o.months} month${o.months>1?'s':''} (you list ${inr(ot?.monthly)}) · Every ${[...o.slots].sort(slotSort).join(', ')}</div>
+          ${o.note?`<div class="small">“${esc(o.note)}”</div>`:''}
+          ${o.status==='pending'?`<div class="row"><button class="btn sm" data-act="oaccept" data-id="${o.id}">Accept</button><input type="number" id="ctr-${o.id}" min="500" step="50" value="${Math.round(((o.price+(ot?.monthly||o.price))/2)/50)*50}" style="width:120px" aria-label="Counter price"><button class="btn ghost sm" data-act="ocounter" data-id="${o.id}">Counter</button><button class="btn danger sm" data-act="oreject" data-id="${o.id}">Decline</button></div>`:''}
+          ${o.status==='countered'?`<div class="small muted">You countered at ${inr(o.counter)}/month.</div>`:''}
+        </div>`}).join(''):'<p class="muted">No offers yet. Offers from parents appear here.</p>'}
+      </div>
+      <div class="panel stack"><h3>Students and packages</h3>${D.bookings.length?D.bookings.map(b=>bookingItem(b,'tutor')).join(''):'<p class="muted">No bookings yet. Once a parent books and pays, the student appears here.</p>'}</div>
+      ${tutorForm(t,'edit')}
+    </div>
+  </div>`;
+}
+
+function vAdmin(){
+  if(!D.me||role()!=='admin')return D.me?`<div class="wrap page-head"><h2>Admins only</h2></div>`:needLogin('Admin');
+  let gmv=0,rel=0,earned=0;
+  D.bookings.filter(b=>b.status==='active'||b.status==='done').forEach(b=>{gmv+=b.total;const r=b.total/b.classesTotal*b.done;rel+=r;earned+=r*b.commission/100});
+  const pend=D.tutors.filter(t=>t.status==='pending'), waiting=D.bookings.filter(b=>b.status==='awaiting_payment'), c=D.settings.commission/100;
+  return `<div class="wrap">
+    <div class="page-head"><h2>Admin</h2><p class="muted">Verify tutors, confirm payments and set commission.</p></div>
+    <div class="stack">
+      <div class="tiles">
+        <div class="panel tile"><div class="small muted">Paid by parents</div><div class="v num">${inr(gmv)}</div></div>
+        <div class="panel tile"><div class="small muted">Commission earned</div><div class="v num">${inr(earned)}</div></div>
+        <div class="panel tile"><div class="small muted">Held for tutors</div><div class="v num">${inr(gmv-rel)}</div></div>
+        <div class="panel tile"><div class="small muted">Live tutors</div><div class="v num">${D.tutors.filter(t=>t.status==='approved').length}</div></div>
+      </div>
+      <div class="panel stack"><h3>Payments to confirm</h3><p class="small muted">Check your bank or UPI app for the reference, then confirm. Classes start once confirmed.</p>
+        ${waiting.length?`<div class="table-wrap"><table><thead><tr><th>Ref</th><th>Parent</th><th>Tutor</th><th>Amount</th><th></th></tr></thead><tbody>${waiting.map(b=>`<tr><td class="num">EK-${b.id}</td><td>${esc(b.studentName)}</td><td>${esc(tutor(b.tutorId)?.name||'')}</td><td class="num">${inr(b.total)}</td><td><div class="row"><button class="btn sm" data-act="confirm" data-id="${b.id}">Payment received</button><button class="btn danger sm" data-act="cancel" data-id="${b.id}">Cancel</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nothing waiting.</p>'}
+      </div>
+      <div class="panel stack"><h3>Tutor applications</h3>
+        ${pend.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Subjects</th><th>Goals</th><th>Price</th><th></th></tr></thead><tbody>${pend.map(t=>`<tr><td><b>${esc(t.name)}</b><div class="small muted">${esc(t.city)} · ${t.exp} yrs</div></td><td>${esc(t.subjects.join(', '))}</td><td class="small">${esc(t.goals.join(', '))}</td><td class="num">${inr(t.monthly)}</td><td><div class="row"><button class="btn sm" data-act="approve" data-id="${t.id}">Approve</button><button class="btn danger sm" data-act="reject" data-id="${t.id}">Reject</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No applications waiting.</p>'}
+      </div>
+      <form class="panel stack" id="settings"><h3>Settings</h3>
+        <label class="f" for="s-comm">Commission on new bookings: <span class="num" id="s-comm-v">${D.settings.commission}%</span><input id="s-comm" type="range" min="5" max="30" step="1" value="${D.settings.commission}"></label>
+        <p class="small muted num" id="s-comm-x">On a ${inr(4000)}/month tutor you keep ${inr(4000*c)} and the tutor gets ${inr(4000*(1-c))}.</p>
+        <div class="grid2"><label class="f" for="s-upi">UPI ID parents pay to<input id="s-upi" type="text" value="${esc(D.settings.upi_id)}" placeholder="yourbusiness@okbank"></label>
+        <label class="f" for="s-link">Payment link (Razorpay Payment Page, optional)<input id="s-link" type="url" value="${esc(D.settings.payment_link)}" placeholder="https://rzp.io/..."></label></div>
+        <button class="btn" type="submit" style="justify-self:start">Save settings</button>
+      </form>
+      <div class="panel stack"><h3>All tutors</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Price</th><th></th></tr></thead><tbody>${D.tutors.map(t=>`<tr><td>${esc(t.name)}</td><td>${statusChip(t.status)}</td><td class="num">${inr(t.monthly)}</td><td>${t.status==='approved'?`<button class="btn ghost sm" data-act="pause" data-id="${t.id}">Pause</button>`:t.status!=='pending'?`<button class="btn ghost sm" data-act="approve" data-id="${t.id}">Make live</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="panel stack"><h3>All bookings</h3>${D.bookings.length?`<div class="table-wrap"><table><thead><tr><th>Ref</th><th>Parent</th><th>Tutor</th><th>Total</th><th>Classes</th><th>Status</th></tr></thead><tbody>${D.bookings.map(b=>`<tr><td class="num">EK-${b.id}</td><td>${esc(b.studentName)}</td><td>${esc(tutor(b.tutorId)?.name||'')}</td><td class="num">${inr(b.total)}</td><td class="num">${b.done}/${b.classesTotal}</td><td>${statusChip(b.status)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No bookings yet.</p>'}</div>
+      ${API.demo?'<div><button class="btn ghost sm" data-act="reset">Reset demo data</button></div>':''}
+    </div>
+  </div>`;
+}
+
+function vDoc(which){
+  const B=esc(BRAND),mail=esc(CFG.supportEmail||'');
+  const docs={
+    terms:['Terms of use',`<p>These terms apply to everyone who uses ${B}: parents, students, tutors and mentors.</p>
+      <h3>Accounts</h3><p>Accounts for students under 18 must be created and managed by a parent or guardian. Keep your login private.</p>
+      <h3>Bookings and payments</h3><p>Parents pay ${B} for a package. ${B} holds the payment and releases the tutor's share after each completed class, minus the platform commission shown at booking.</p>
+      <h3>Staying on the platform</h3><p>Parents and tutors agree to keep messages, scheduling and payments inside ${B} while a package is running. Sharing phone numbers or arranging private payments can lead to account suspension.</p>
+      <h3>Tutors</h3><p>Tutors must pass ID and qualification checks, finish every package they accept or give 30 days' notice, and behave professionally with students at all times.</p>
+      <h3>Safety</h3><p>Classes may be recorded for student safety and to settle disputes. Report any concern from My classes or by email.</p>`],
+    privacy:['Privacy policy',`<p>We collect only what we need to run classes: names, email, the student's grade and goal, bookings, payment references and class records.</p>
+      <h3>Children's data</h3><p>We need a parent's or guardian's consent to process data of anyone under 18. We don't use students' data for advertising or tracking.</p>
+      <h3>Who sees what</h3><p>Tutors see the parent's name, the goal and booked times. They do not see phone numbers or email addresses.</p>
+      <h3>Your rights</h3><p>You can ask to see, correct or delete your data by writing to ${mail}.</p>`],
+    refunds:['Refunds and cancellations',`<h3>Before classes start</h3><p>Cancel before the first class for a full refund.</p>
+      <h3>During a package</h3><p>You can stop a package at any time. Classes not yet taken are refunded, minus payment-gateway charges.</p>
+      <h3>Missed classes</h3><p>If the tutor misses a class, you get a make-up class or a refund for it. Classes the student misses without 24 hours' notice count as taken.</p>
+      <h3>How refunds are paid</h3><p>Refunds go back to the original payment method within 7 working days.</p>`]
+  }[which];
+  return `<div class="wrap doc"><span class="eyebrow">Policy</span><h2>${docs[0]}</h2><p class="note">Draft for the pilot. Have a lawyer review it before launch.</p>${docs[1]}<p class="muted small">Questions: ${mail}</p></div>`;
+}
+
+/* ================= chrome ================= */
+function renderChrome(nav){
+  const r=role(), links=[['browse','Find tutors']];
+  if(r==='student'||r==='guest')links.push(['classes','My classes']);
+  if(r==='tutor')links.push(['desk','Tutor desk']);
+  if(r!=='tutor'&&r!=='admin')links.push(['teach','Teach with us']);
+  if(r==='admin')links.push(['admin','Admin']);
+  $('#nav').innerHTML=links.map(([h,l])=>`<a href="#${h}" ${h===nav?'aria-current="page"':''}>${l}</a>`).join('');
+  if(API.demo){
+    $('#who').innerHTML=`<label class="small muted" for="demo-view">Viewing as</label><select id="demo-view">${[['parent','Parent'],['tutor','Tutor'],['admin','Admin']].map(([v,l])=>`<option value="${v}" ${API.view===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  }else if(D.me){
+    $('#who').innerHTML=`<span class="small"><b>${esc(D.me.name||D.me.email)}</b> <span class="muted">· ${r==='student'?'Parent':r==='tutor'?'Tutor':'Admin'}</span></span><button class="btn ghost sm" data-act="logout">Log out</button>`;
+  }else{
+    $('#who').innerHTML=`<button class="btn ghost sm" data-act="login">Log in</button><button class="btn sm" data-act="signup">Sign up</button>`;
+  }
+}
+function route(){
+  const h=location.hash.slice(1)||'home'; let html,nav=h;
+  if(h==='browse')html=vBrowse();
+  else if(h.startsWith('tutor-')){html=vTutor(h.slice(6));nav='browse'}
+  else if(h==='classes')html=vClasses();
+  else if(h==='desk')html=vDesk();
+  else if(h==='teach')html=vTeach();
+  else if(h==='admin')html=vAdmin();
+  else if(['terms','privacy','refunds'].includes(h))html=vDoc(h);
+  else{html=vHome();nav='home'}
+  $('#app').innerHTML=html; renderChrome(nav);
+}
+function rerender(){const y=scrollY;route();scrollTo(0,y)}
+addEventListener('hashchange',()=>{EDIT=null;route();scrollTo(0,0)});
+async function refresh(){try{await API.load()}catch(e){toast(e.message)}route()}
+
+/* ================= modals ================= */
+function authModal(mode,r='student'){
+  openModal(`<h3>${mode==='login'?'Log in':'Create your account'}</h3>
+    <form id="auth" class="stack" data-mode="${mode}">
+      ${mode==='signup'?`<label class="f" for="au-name">Full name<input id="au-name" type="text" required autocomplete="name"></label>
+      <label class="f" for="au-role">Account type<select id="au-role"><option value="student" ${r==='student'?'selected':''}>Parent / guardian</option><option value="tutor" ${r==='tutor'?'selected':''}>Tutor or mentor</option></select></label>`:''}
+      <label class="f" for="au-email">Email<input id="au-email" type="email" required autocomplete="email"></label>
+      <label class="f" for="au-pass">Password<input id="au-pass" type="password" required minlength="8" autocomplete="${mode==='login'?'current-password':'new-password'}"></label>
+      <button class="btn" type="submit">${mode==='login'?'Log in':'Create account'}</button>
+    </form>
+    <p class="small muted">${mode==='login'?'New here? <a href="#" data-act="signup">Create an account</a>':'Already have an account? <a href="#" data-act="login">Log in</a>'}</p>`);
+}
+function payModal(b){
+  const t=tutor(b.tutorId),ref='EK-'+b.id;
+  if(API.demo){
+    openModal(`<h3>Pay for your package</h3>${breakdown(b,t)}<p class="small muted">Demo checkout. The live site shows your UPI ID or payment link here.</p>
+      <div class="row"><button class="btn" data-act="demopay" data-id="${b.id}">Pay ${inr(b.total)} (demo)</button><button class="btn ghost" data-act="close">Later</button></div>`);
+    return;
+  }
+  const s=D.settings;
+  openModal(`<h3>Pay for your package</h3>${breakdown(b,t)}
+    <div class="stack" style="gap:8px"><b class="small">Pay ${inr(b.total)} with reference <span class="num">${ref}</span></b>
+    ${s.upi_id?`<div class="copy"><span>UPI: ${esc(s.upi_id)}</span><button class="btn ghost sm" data-act="copy" data-text="${esc(s.upi_id)}">Copy</button></div>`:''}
+    ${s.payment_link?`<a class="btn accent" href="${esc(s.payment_link)}" target="_blank" rel="noopener">Pay by card or UPI</a>`:''}
+    ${!s.upi_id&&!s.payment_link?'<p class="warnbox">Payment details are not set up yet. Please contact support.</p>':''}</div>
+    <p class="small muted">Add the reference in the payment note. We confirm payments within a few hours and your classes start right after.</p>
+    <div class="row"><button class="btn" data-act="close-classes">I've paid</button><button class="btn ghost" data-act="close">Later</button></div>`);
+}
+function breakdown(b,t){
+  return `<div class="stack num" style="gap:6px">
+    <div class="kv"><span class="muted">${esc(t?.name||'')} · ${b.months} month${b.months>1?'s':''}</span><span>${inr(b.monthly)}/mo</span></div>
+    <div class="kv"><span class="muted">Weekly slots</span><span>${[...b.slots].sort(slotSort).join(', ')}</span></div>
+    <div class="kv total"><span>You pay</span><span>${inr(b.total)}</span></div>
+    <div class="kv small muted"><span>Tutor receives over ${b.classesTotal} classes</span><span>${inr(b.total*(1-b.commission/100))}</span></div></div>`;
+}
+function offerModal(t){
+  openModal(`<h3>Make an offer to ${esc(t.name)}</h3>
+    <p class="small muted">Listed at ${inr(t.monthly)}/month for ${SEL.months} month${SEL.months>1?'s':''}. The tutor can accept, decline or counter.</p>
+    <label class="f" for="o-price">Your offer per month (₹)<input id="o-price" type="number" min="500" step="100" value="${Math.round(t.monthly*.85/100)*100}"></label>
+    <label class="f" for="o-note">Message to tutor (optional)<textarea id="o-note" placeholder="My daughter is in Std 9 and wants to focus on the practical round."></textarea></label>
+    <div id="o-warn" class="warnbox" hidden>For safety, phone numbers, emails and social handles can't be shared. Keep the conversation on ${esc(BRAND)}.</div>
+    <div class="row"><button class="btn" data-act="sendoffer">Send offer</button><button class="btn ghost" data-act="close">Cancel</button></div>`);
+}
+function linkModal(b){
+  openModal(`<h3>Class link for ${esc(b.studentName||'this student')}</h3><p class="small muted">Paste a Google Meet or Zoom link that you use for every class with this student.</p>
+    <label class="f" for="l-url">Class link<input id="l-url" type="url" placeholder="https://meet.google.com/..." value="${esc(b.classLink)}"></label>
+    <div class="row"><button class="btn" data-act="savelink" data-id="${b.id}">Save link</button><button class="btn ghost" data-act="close">Cancel</button></div>`);
+}
+const goalFor=t=>F.goal&&t.goals.includes(F.goal)?F.goal:t.goals[0];
+async function ensureParent(){if(API.demo){if(API.view!=='parent'){API.setView('parent');await API.load();renderChrome('browse');toast('Switched to the parent view.')}return true}
+  if(!D.me){authModal('login');return false} if(role()!=='student'){toast('Log in with a parent account to book.');return false} return true}
+
+/* ================= events ================= */
+document.addEventListener('click',async e=>{
+  if(e.target.id==='modal'){closeModal();return}
+  const el=e.target.closest('[data-act]'); if(!el)return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(el.tagName==='A'&&['login','signup','faq'].includes(a))e.preventDefault();
+  switch(a){
+    case 'goal':F={...F,goal:el.dataset.goal,grade:''};break;
+    case 'faq':if(location.hash.slice(1)!=='home'&&location.hash){location.hash='home';setTimeout(()=>$('#home-faq')?.scrollIntoView(),50)}else $('#home-faq')?.scrollIntoView();break;
+    case 'clear':F={grade:'',goal:'',maxPrice:8000,lang:'',sort:'rating'};rerender();break;
+    case 'slot':{const t=tutor(SEL.tutorId),k=el.dataset.slot,i=SEL.slots.indexOf(k);
+      if(i>=0)SEL.slots.splice(i,1);else if(SEL.slots.length<t.perWeek)SEL.slots.push(k);else{toast(`This plan has ${t.perWeek} class${t.perWeek>1?'es':''} a week. Remove a slot first.`);break}rerender();break}
+    case 'months':SEL.months=+el.dataset.m;rerender();break;
+    case 'book':{if(!await ensureParent())break;const t=tutor(SEL.tutorId);
+      const b=await run(()=>API.createBooking({tutorId:t.id,months:SEL.months,slots:[...SEL.slots],goal:goalFor(t)}));
+      if(b&&b.id){SEL.slots=[];rerender();payModal(b)}break}
+    case 'offer':{if(!await ensureParent())break;offerModal(tutor(SEL.tutorId));break}
+    case 'sendoffer':{const t=tutor(SEL.tutorId),p=+$('#o-price').value,note=$('#o-note').value.trim();
+      if(!p||p<500){toast('Enter an offer of at least ₹500.');break}
+      if(CONTACT.test(note)){$('#o-warn').hidden=false;break}
+      closeModal();const r=await run(()=>API.createOffer({tutorId:t.id,price:p,months:SEL.months,slots:[...SEL.slots],goal:goalFor(t),note}),'Offer sent. The tutor\'s reply appears in My classes.');
+      if(r)location.hash='classes';break}
+    case 'paynow':payModal(D.bookings.find(b=>eq(b.id,id)));break;
+    case 'demopay':closeModal();if(await run(()=>API.demoPay(id),'Payment received. Your classes are booked.'))location.hash='classes';break;
+    case 'close':closeModal();break;
+    case 'close-classes':closeModal();toast('Thanks! We\'ll confirm your payment soon.');location.hash='classes';break;
+    case 'copy':navigator.clipboard?.writeText(el.dataset.text).then(()=>toast('Copied.'),()=>toast('Copy failed. Select the text instead.'));break;
+    case 'bookoffer':{const o=D.offers.find(x=>eq(x.id,id));const b=await run(()=>API.createBooking({tutorId:o.tutorId,months:o.months,slots:o.slots,goal:o.goal,offerId:o.id}));if(b&&b.id)payModal(b);break}
+    case 'takecounter':await run(()=>API.acceptCounter(id),'Counter-offer accepted. You can book now.');break;
+    case 'oaccept':await run(()=>API.respondOffer(id,'accepted'),'Offer accepted. The parent can now book.');break;
+    case 'ocounter':{const v=+$('#ctr-'+id).value;if(!v||v<500){toast('Enter a counter price of at least ₹500.');break}await run(()=>API.respondOffer(id,'countered',v),'Counter-offer sent.');break}
+    case 'oreject':await run(()=>API.respondOffer(id,'rejected'),'Offer declined.');break;
+    case 'done':{const b=D.bookings.find(x=>eq(x.id,id));await run(()=>API.markDone(id),`Class marked done. ${inr(b.total/b.classesTotal*(1-b.commission/100))} released to you.`);break}
+    case 'link':linkModal(D.bookings.find(b=>eq(b.id,id)));break;
+    case 'savelink':{const v=$('#l-url').value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){toast('Enter a link that starts with https://');break}closeModal();await run(()=>API.setClassLink(id,v),'Class link saved.');break}
+    case 'report':toast(`Write to ${CFG.supportEmail||'support'} with your booking reference. We reply within a day.`);break;
+    case 'confirm':await run(()=>API.confirmPayment(id),'Payment confirmed. Classes are now active.');break;
+    case 'cancel':await run(()=>API.cancelBooking(id),'Booking cancelled. Its slots are free again.');break;
+    case 'approve':await run(()=>API.setTutorStatus(id,'approved'),'Tutor is now live.');break;
+    case 'reject':await run(()=>API.setTutorStatus(id,'rejected'),'Application rejected.');break;
+    case 'pause':await run(()=>API.setTutorStatus(id,'paused'),'Tutor hidden from search.');break;
+    case 'reset':API.reset();F={grade:'',goal:'',maxPrice:8000,lang:'',sort:'rating'};SEL={tutorId:null,months:3,slots:[]};await refresh();toast('Demo data reset.');break;
+    case 'edslot':{const d=el.dataset.day,tm=el.dataset.time;EDIT[d]=EDIT[d]||[];const i=EDIT[d].indexOf(tm);if(i>=0)EDIT[d].splice(i,1);else EDIT[d].push(tm);
+      el.setAttribute('aria-pressed',i<0);el.textContent=i<0?'✓':'';const lab=el.closest('form')?.querySelector('b.small');if(lab)lab.textContent=`Weekly free times (${slotCount(EDIT)} picked)`;break}
+    case 'login':authModal('login');break;
+    case 'signup':authModal('signup',el.dataset.role||'student');break;
+    case 'logout':await API.signOut();await refresh();location.hash='home';break;
+  }
+});
+document.addEventListener('change',async e=>{
+  const f=e.target.dataset.filter;
+  if(f){F[f]=e.target.value;const idf=e.target.id;rerender();document.getElementById(idf)?.focus()}
+  if(e.target.id==='demo-view'){API.setView(e.target.value);EDIT=null;await refresh();toast('Now viewing as '+e.target.selectedOptions[0].text+'.')}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='flt-price')e.target.closest('label').querySelector('span').textContent=inr(e.target.value);
+  if(e.target.id==='s-comm'){const c=+e.target.value/100;$('#s-comm-v').textContent=e.target.value+'%';$('#s-comm-x').textContent=`On a ${inr(4000)}/month tutor you keep ${inr(4000*c)} and the tutor gets ${inr(4000*(1-c))}.`}
+  if(e.target.id==='o-note')$('#o-warn').hidden=!CONTACT.test(e.target.value);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+document.addEventListener('submit',async e=>{
+  e.preventDefault(); const id=e.target.id;
+  if(id==='finder'){F={...F,grade:$('#fg').value,goal:$('#fgoal').value};location.hash='browse'}
+  if(id==='auth'){
+    const mode=e.target.dataset.mode,email=$('#au-email').value.trim(),pw=$('#au-pass').value;
+    try{
+      if(mode==='login'){await API.signIn(email,pw);closeModal();toast('Logged in.')}
+      else{const r=$('#au-role').value;const hasSession=await API.signUp(email,pw,$('#au-name').value.trim(),r);closeModal();
+        toast(hasSession?'Account created.':'Check your email and tap the link to confirm your account.');if(hasSession&&r==='tutor')location.hash='teach'}
+      await refresh();
+    }catch(err){toast(err.message)}
+  }
+  if(id==='apply'||id==='tprofile'){
+    let d; try{d=readTutorForm()}catch(err){toast(err.message);return}
+    if(id==='apply'){if(await run(()=>API.applyTutor(d),'Application submitted. We\'ll verify your documents within 2 working days.')){EDIT=null;location.hash=API.demo?'teach':'desk';if(API.demo)rerender()}}
+    else await run(()=>API.updateTutor(d),'Profile saved.');
+  }
+  if(id==='settings'){
+    const link=$('#s-link').value.trim(); if(link&&!/^https:\/\/\S+$/.test(link)){toast('The payment link must start with https://');return}
+    await run(()=>API.saveSettings({commission:+$('#s-comm').value,upi_id:$('#s-upi').value.trim(),payment_link:link}),'Settings saved.');
+  }
+});
+
+/* ================= boot ================= */
+(async function boot(){
+  document.title=BRAND; $('#brand-name').textContent=BRAND; document.querySelectorAll('.brand-text').forEach(x=>x.textContent=BRAND);
+  if(CFG.supportEmail)$('#support').textContent='Support: '+CFG.supportEmail;
+  if(LIVE){
+    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');API=liveApi()}
+    catch(e){API=demoApi();$('#demo-bar').hidden=false;toast('Could not reach the server. Showing the demo.')}
+  }else{API=demoApi();$('#demo-bar').hidden=false}
+  await refresh();
+})();
+</script>
